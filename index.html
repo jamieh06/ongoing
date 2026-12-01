@@ -659,6 +659,19 @@ svg.ic--fill { fill: currentColor; stroke: none; }
 .sq--done { --c: var(--c-done); }
 .sq--quiet { --c: var(--c-quiet); }
 .sq--aside { --c: var(--c-aside); }
+.sq--due { --c: #1aa179; }
+@media (prefers-color-scheme: dark) { .sq--due { --c: #3ddc97; } }
+/* ---------- Money Due: what people owe you, with the total ---------- */
+.due__tile { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; border-radius: 16px; font: inherit; text-align: left; cursor: pointer; }
+.due__tile .sq { width: 30px; height: 30px; border-radius: 9px; font-size: 18px; }
+.due__text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.due__label { font-size: 13px; font-weight: 600; line-height: 16px; }
+.due__list { font-size: 12px; font-weight: 500; line-height: 15px; color: var(--tile-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.due__total { font-size: 24px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+.due__tile--head { cursor: default; }
+.due__tile--head:active { transform: none; }
+.card__due { margin: 3px 0 0; }
+.due-chip { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 16px; color: #fff; background: #1aa179; font-variant-numeric: tabular-nums; }
 .side__head { margin: 18px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: .01em; color: var(--text-2); }
 .who {
   display: flex; align-items: center; gap: 10px;
@@ -1873,6 +1886,7 @@ svg.ic--fill { fill: currentColor; stroke: none; }
     <linearGradient id="binGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".92"></stop><stop offset=".55" stop-color="#eef2f8" stop-opacity=".7"></stop><stop offset="1" stop-color="#cfd8e6" stop-opacity=".8"></stop></linearGradient>
   </defs>
   <symbol id="i-tray" viewBox="0 0 24 24"><path d="M4 13h4.2l1.4 2.4h4.8l1.4-2.4H20"></path><path d="M6.6 5.5h10.8L20 13v4.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V13z"></path></symbol>
+  <symbol id="i-pound" viewBox="0 0 24 24"><path d="M16.6 8.4c-.5-2-2-3.2-3.9-3.2-2.3 0-3.9 1.6-3.9 4 0 2.2 1 3.4 1 5.5 0 1.7-.9 3-2.3 4.1h9.6"></path><path d="M7.2 12.6h6.6"></path></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"></circle><path d="M12 7.5V12l3 2"></path></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"></path></symbol>
   <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2.8 9.6L12 5.2l9.2 4.4L12 14z"></path><path d="M6.6 11.6v3.9c0 1.4 2.5 2.9 5.4 2.9s5.4-1.5 5.4-2.9v-3.9"></path><path d="M21.2 9.6v4.6"></path></symbol>
@@ -1975,6 +1989,7 @@ svg.ic--fill { fill: currentColor; stroke: none; }
         <li><button class="navrow" data-view="all" aria-current="page"><span class="sq sq--all"><svg class="ic" aria-hidden="true"><use href="#i-tray"></use></svg></span><span class="navrow__label">All</span><span class="navrow__count"></span></button></li>
         <li><button class="navrow" data-view="waiting"><span class="sq sq--wait"><svg class="ic" aria-hidden="true"><use href="#i-hourglass"></use></svg></span><span class="navrow__label">Waiting on Someone</span><span class="navrow__count"></span></button></li>
         <li><button class="navrow" data-view="paused"><span class="sq sq--paused"><svg class="ic" aria-hidden="true"><use href="#i-pause"></use></svg></span><span class="navrow__label">Paused by Me</span><span class="navrow__count"></span></button></li>
+        <li><button class="navrow" data-view="due"><span class="sq sq--due"><svg class="ic" aria-hidden="true"><use href="#i-pound"></use></svg></span><span class="navrow__label">Money Due</span><span class="navrow__count"></span></button></li>
         <li><button class="navrow" data-view="quiet"><span class="sq sq--quiet"><svg class="ic" aria-hidden="true"><use href="#i-moon"></use></svg></span><span class="navrow__label">Gone Quiet</span><span class="navrow__count"></span></button></li>
         <li><button class="navrow" data-view="aside"><span class="sq sq--aside"><svg class="ic" aria-hidden="true"><use href="#i-archive"></use></svg></span><span class="navrow__label">Set Aside</span><span class="navrow__count"></span></button></li>
         <li><button class="navrow" data-view="done"><span class="sq sq--done"><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg></span><span class="navrow__label">Done</span><span class="navrow__count"></span></button></li>
@@ -2491,6 +2506,10 @@ const store = (() => {
   const title = t => str(t.title) || 'Untitled';
   const who = t => str(t.who);
   const note = t => str(t.note);
+  // money someone owes you on this thing, in pounds (set by Claude; 0 when there is none)
+  const owed = t => { const n = Number(t.owed); return Number.isFinite(n) && n > 0 ? n : 0; };
+  const money = n => '£' + (Math.round(n * 100) % 100 ? n.toFixed(2) : String(Math.round(n)));
+  const sumOwed = list => list.reduce((a, t) => a + owed(t), 0);
   const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
   const days = n => plural(n, 'day');
   const things = n => plural(n, 'thing');
@@ -2549,6 +2568,8 @@ const store = (() => {
     const seen = new Map();
     for (const t of [...m.waiting].sort(byOld)) { const w = who(t); if (w && !seen.has(w.toLowerCase())) seen.set(w.toLowerCase(), w); }
     m.people = [...seen].map(([key, name]) => ({ key, name }));
+    // still owed: anything underway (or gone quiet) with an amount on it
+    m.due = m.all.filter(t => owed(t) && (t.state === 'waiting' || t.state === 'paused'));
     m.recentDone = m.done.filter(t => now - (Number(t.doneAt) || store.movedAt(t)) <= 30 * store.DAY).length;
     return m;
   }
@@ -2565,6 +2586,7 @@ const store = (() => {
               <h3 class="card__title">${T}</h3>
               <p class="card__who">${ic(wait ? 'i-hourglass' : 'i-pause')}<span>${wait ? esc(who(t) || 'Someone') : 'You paused it'}</span></p>
               ${n ? `<p class="card__where">${esc(n)}</p>` : ''}
+              ${owed(t) ? `<p class="card__due"><span class="due-chip">${money(owed(t))} due</span></p>` : ''}
               <p class="card__last">${ic('i-clock')}<span>Last moved ${day(store.movedAt(t))}</span></p>
             </div>
             <div class="card__acts">
@@ -2742,6 +2764,14 @@ const store = (() => {
         </section>`;
   }
 
+  function dueTile(list, head) {
+    const L = [...list].sort((a, b) => owed(b) - owed(a) || byOld(a, b)), total = money(sumOwed(L));
+    const inner = `<span class="sq sq--due">${ic('i-pound')}</span><span class="due__text"><span class="due__label">${head ? 'Total due to you' : 'Money Due'}</span><span class="due__list">${L.map(t => `${esc(title(t))} ${money(owed(t))}`).join(' · ')}</span></span><span class="due__total num">${total}</span>`;
+    return head
+      ? `<section class="section"><div class="tile due__tile due__tile--head" role="img" aria-label="Total due to you: ${total} from ${things(L.length)}">${inner}</div></section>`
+      : `<section class="section"><button class="tile due__tile" type="button" data-action="open-view" data-to="due" aria-label="Money due: ${total} from ${things(L.length)}. Show them">${inner}</button></section>`;
+  }
+
   function emptyView(sq, icon, head, text) {
     return `<section class="section"><div class="empty"><span class="sq ${sq}">${ic(icon)}</span><h2 class="empty__title">${head}</h2><p class="empty__text">${text}</p></div></section>`;
   }
@@ -2808,7 +2838,7 @@ const store = (() => {
   }
 
   /* ---------- search with nothing in this view ---------- */
-  const VIEW_NAMES = { all: 'Ongoing', waiting: 'Waiting on Someone', paused: 'Paused by Me', quiet: 'Gone Quiet', aside: 'Set Aside', done: 'Done' };
+  const VIEW_NAMES = { due: 'Money Due', all: 'Ongoing', waiting: 'Waiting on Someone', paused: 'Paused by Me', quiet: 'Gone Quiet', aside: 'Set Aside', done: 'Done' };
   function inView(m) {
     const v = ui.view;
     if (v === 'all') return [...m.waiting, ...m.paused, ...m.quiet];
@@ -2835,6 +2865,7 @@ const store = (() => {
       }
       const meta = things(underway) + (m.quiet.length ? ` · ${m.quiet.length} gone quiet` : '');
       return { html: chart([{ kind: 'waiting', list: m.waiting, quiet: quietOf('waiting') }, { kind: 'paused', list: m.paused, quiet: quietOf('paused') }], meta, now)
+        + (m.due.length ? dueTile(m.due) : '')
         + group('waiting', m.waiting, now) + group('paused', m.paused, now)
         + (m.quiet.length ? shelf('quiet', m.quiet, now, 'No movement in 3 weeks · not counted above') : '') };
     }
@@ -2849,6 +2880,12 @@ const store = (() => {
       return { html: chart([{ kind: v, list, quiet }], meta, now)
         + group(v, list, now, person ? `Waiting on ${person.name}` : '')
         + (quiet.length ? shelf('quiet', quiet, now, 'No movement in 3 weeks · not counted above') : '') };
+    }
+    if (v === 'due') {
+      if (!m.due.length) return { html: emptyView('sq--due', 'i-pound', 'Nothing due', 'When someone owes you money, like a refund, it shows here with the total. Tell Claude the amount when you add it.') };
+      return { html: dueTile(m.due, true)
+        + `<section class="section group" aria-labelledby="g-due"><h2 class="section__head" id="g-due"><span class="sq sq--due">${ic('i-pound')}</span><span class="group__name">Money Due</span><span class="section__count">${m.due.length}</span>${m.due.length > 1 ? `<span class="group__note">${SORTS[ui.sort].note}</span>` : ''}</h2>
+          <ul class="cards">${sorted(m.due).map(t => card(t, now)).join('')}</ul></section>` };
     }
     if (v === 'quiet') {
       if (!m.quiet.length) return { html: emptyView('sq--quiet', 'i-moon', 'Nothing has gone quiet', 'Anything that sits three weeks without moving drops here, so old things don’t crowd the groups.') };
@@ -2923,8 +2960,9 @@ const store = (() => {
     const counts = { all: m.waiting.length + m.paused.length, waiting: m.waiting.length, paused: m.paused.length, quiet: m.quiet.length, aside: m.aside.length, done: m.done.length };
     for (const b of $$('.navrow[data-view]')) {
       const v = b.dataset.view;
-      $('.navrow__count', b).textContent = counts[v];
-      b.setAttribute('aria-label', `${$('.navrow__label', b).textContent}, ${things(counts[v])}`);
+      const due = v === 'due';
+      $('.navrow__count', b).textContent = due ? (m.due.length ? money(sumOwed(m.due)) : '') : counts[v];
+      b.setAttribute('aria-label', due ? `Money Due, ${money(sumOwed(m.due))} from ${things(m.due.length)}` : `${$('.navrow__label', b).textContent}, ${things(counts[v])}`);
       if (v === ui.view && !ui.who) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     }
     const whoList = $('.side__who');
