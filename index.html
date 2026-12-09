@@ -566,7 +566,7 @@ svg.ic--fill { fill: currentColor; stroke: none; }
 
 /* ============================================================
    Ongoing: things underway, on the Tahoe desktop.
-   Two groups: Waiting on someone (their move) and Paused by me
+   Two groups: Waiting on someone (their move) and My move (the ball is with me)
    (your move), plus Done. A thing's age is the days since it last
    moved, drawn on a three-week scale (0 to 21 days) everywhere:
    the Underway chart, each card's ring, Control Center's bars.
@@ -1988,7 +1988,7 @@ svg.ic--fill { fill: currentColor; stroke: none; }
       <ul class="nav" data-nav="views">
         <li><button class="navrow" data-view="all" aria-current="page"><span class="sq sq--all"><svg class="ic" aria-hidden="true"><use href="#i-tray"></use></svg></span><span class="navrow__label">All</span><span class="navrow__count"></span></button></li>
         <li><button class="navrow" data-view="waiting"><span class="sq sq--wait"><svg class="ic" aria-hidden="true"><use href="#i-hourglass"></use></svg></span><span class="navrow__label">Waiting on Someone</span><span class="navrow__count"></span></button></li>
-        <li><button class="navrow" data-view="paused"><span class="sq sq--paused"><svg class="ic" aria-hidden="true"><use href="#i-pause"></use></svg></span><span class="navrow__label">Paused by Me</span><span class="navrow__count"></span></button></li>
+        <li><button class="navrow" data-view="paused"><span class="sq sq--paused"><svg class="ic" aria-hidden="true"><use href="#i-pause"></use></svg></span><span class="navrow__label">My Move</span><span class="navrow__count"></span></button></li>
         <li><button class="navrow" data-view="due"><span class="sq sq--due"><svg class="ic" aria-hidden="true"><use href="#i-pound"></use></svg></span><span class="navrow__label">Money Due</span><span class="navrow__count"></span></button></li>
         <li><button class="navrow" data-view="quiet"><span class="sq sq--quiet"><svg class="ic" aria-hidden="true"><use href="#i-moon"></use></svg></span><span class="navrow__label">Gone Quiet</span><span class="navrow__count"></span></button></li>
         <li><button class="navrow" data-view="aside"><span class="sq sq--aside"><svg class="ic" aria-hidden="true"><use href="#i-archive"></use></svg></span><span class="navrow__label">Set Aside</span><span class="navrow__count"></span></button></li>
@@ -2028,7 +2028,7 @@ svg.ic--fill { fill: currentColor; stroke: none; }
           <span class="spot-opt__head" id="spot-kind-h">Whose move</span>
           <div class="chips">
             <button class="chip" type="button" data-spot-kind="waiting" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-hourglass"></use></svg>Waiting on Someone</button>
-            <button class="chip" type="button" data-spot-kind="paused" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-pause"></use></svg>Paused by Me</button>
+            <button class="chip" type="button" data-spot-kind="paused" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-pause"></use></svg>My Move</button>
           </div>
         </div>
         <div class="spot-opt">
@@ -2120,7 +2120,7 @@ svg.ic--fill { fill: currentColor; stroke: none; }
   </li>
   <li class="dock__item">
     <button class="dock__btn" data-view="paused"><span class="app-icon app-icon--paused"><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="g-main" x="11.5" y="8.5" width="6.4" height="23" rx="2.4"></rect><rect class="g-main" x="22.1" y="8.5" width="6.4" height="23" rx="2.4"></rect></svg></span><span class="dock__badge" aria-hidden="true" hidden></span></button>
-    <span class="dock__label">Paused</span>
+    <span class="dock__label">My Move</span>
   </li>
   <li class="dock__sep" aria-hidden="true"></li>
   <li class="dock__item">
@@ -2153,7 +2153,7 @@ svg.ic--fill { fill: currentColor; stroke: none; }
         <h3 class="dt-sec__head" id="dt-h-state">State</h3>
         <div class="dt-pills" role="group" aria-labelledby="dt-h-state">
           <button class="dt-pill" type="button" data-dt-state="waiting"><svg class="ic" aria-hidden="true"><use href="#i-hourglass"></use></svg>Waiting on Someone</button>
-          <button class="dt-pill" type="button" data-dt-state="paused"><svg class="ic" aria-hidden="true"><use href="#i-pause"></use></svg>Paused by Me</button>
+          <button class="dt-pill" type="button" data-dt-state="paused"><svg class="ic" aria-hidden="true"><use href="#i-pause"></use></svg>My Move</button>
           <button class="dt-pill" type="button" data-dt-state="aside"><svg class="ic" aria-hidden="true"><use href="#i-archive"></use></svg>Set Aside</button>
           <button class="dt-pill" type="button" data-dt-state="done"><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg>Done</button>
         </div>
@@ -2468,7 +2468,7 @@ const store = (() => {
         if (ch.state === 'aside') { if (GROUPS.includes(t.state)) t.from = t.state; } else delete t.from;
         t.doneAt = ch.state === 'done' ? now : null;
         t.state = ch.state;
-        lines.push({ waiting: waitLine(t), paused: 'Paused', aside: 'Set aside', done: 'Done' }[ch.state]);
+        lines.push({ waiting: waitLine(t), paused: 'My move', aside: 'Set aside', done: 'Done' }[ch.state]);
       }
       const ups = (ch.updates || []).filter(Boolean);
       lines.push(...ups);
@@ -2537,7 +2537,7 @@ const store = (() => {
 
   const KIND = {
     waiting: { name: 'Waiting on Someone', short: 'Waiting', sq: 'sq--wait', icon: 'i-hourglass', lane: 'w', id: 'g-wait' },
-    paused: { name: 'Paused by Me', short: 'Paused', sq: 'sq--paused', icon: 'i-pause', lane: 'p', id: 'g-paused' }
+    paused: { name: 'My Move', short: 'My Move', sq: 'sq--paused', icon: 'i-pause', lane: 'p', id: 'g-paused' }
   };
 
   /* ---------- sorting (the four Control Center buttons) ---------- */
@@ -2584,7 +2584,7 @@ const store = (() => {
             <div class="age-ring" role="img" aria-label="Sat for ${days(d)}; goes quiet at ${store.QUIET_DAYS}"><svg viewBox="0 0 46 46" aria-hidden="true"><circle class="age-ring__track" cx="23" cy="23" r="19.75"></circle><circle class="age-ring__fill" cx="23" cy="23" r="19.75" pathLength="100" stroke-dasharray="${fill} 100"></circle></svg><span class="age-ring__n" aria-hidden="true">${d}<small>${d === 1 ? 'day' : 'days'}</small></span></div>
             <div class="card__text">
               <h3 class="card__title">${T}</h3>
-              <p class="card__who">${ic(wait ? 'i-hourglass' : 'i-pause')}<span>${wait ? esc(who(t) || 'Someone') : 'You paused it'}</span></p>
+              <p class="card__who">${ic(wait ? 'i-hourglass' : 'i-pause')}<span>${wait ? esc(who(t) || 'Someone') : 'On you'}</span></p>
               ${n ? `<p class="card__where">${esc(n)}</p>` : ''}
               ${owed(t) ? `<p class="card__due"><span class="due-chip">${money(owed(t))} due</span></p>` : ''}
               <p class="card__last">${ic('i-clock')}<span>Last moved ${day(store.movedAt(t))}</span></p>
@@ -2605,7 +2605,7 @@ const store = (() => {
     const k = KIND[kind];
     const body = list.length
       ? `<ul class="cards">${sorted(list).map(t => card(t, now)).join('')}</ul>`
-      : `<div class="group__empty">${ic(ui.q ? 'i-search' : k.icon)}<span>${ui.q ? 'No matches in this group.' : kind === 'waiting' ? 'Nothing is waiting on anyone right now.' : 'Nothing paused right now. Everything you started is moving.'}</span></div>`;
+      : `<div class="group__empty">${ic(ui.q ? 'i-search' : k.icon)}<span>${ui.q ? 'No matches in this group.' : kind === 'waiting' ? 'Nothing is waiting on anyone right now.' : 'Nothing on you right now. The next step on everything is someone else’s.'}</span></div>`;
     return `<section class="section group" aria-labelledby="${k.id}">
           <h2 class="section__head" id="${k.id}"><span class="sq ${k.sq}">${ic(k.icon)}</span><span class="group__name">${esc(label || k.name)}</span><span class="section__count">${list.length}</span>${list.length > 1 ? `<span class="group__note">${SORTS[ui.sort].note}</span>` : ''}</h2>
           ${body}
@@ -2614,8 +2614,8 @@ const store = (() => {
 
   function quietRow(t, now) {
     const wait = t.state === 'waiting', T = esc(title(t)), n = note(t), d = store.daysSat(t, now);
-    const meta = (wait ? (who(t) || 'Someone') : 'Paused') + (n ? ' · ' + n : '');
-    const back = wait ? 'Waiting on Someone' : 'Paused by Me';
+    const meta = (wait ? (who(t) || 'Someone') : 'My move') + (n ? ' · ' + n : '');
+    const back = wait ? 'Waiting on Someone' : 'My Move';
     return `<li class="quiet" data-id="${esc(t.id)}">
               <div class="quiet__in">
                 <span class="thing thing--${wait ? 'wait' : 'paused'} thing--quiet">${ic(iconOf(t))}</span>
@@ -2718,12 +2718,12 @@ const store = (() => {
       cls = `card--quiet card--${wait ? 'wait' : 'paused'}`;
       thing = `thing--${wait ? 'wait' : 'paused'} thing--quiet`;
       ringHtml = ring(Math.min(past, store.QUIET_DAYS) / store.QUIET_DAYS * 100, d, unitWord(d), `Sat for ${days(d)}, ${days(past)} past the three-week mark`);
-      whoLine = `${ic(wait ? 'i-hourglass' : 'i-pause')}<span>${wait ? esc(w || 'Someone') : 'You paused it'}</span>`;
+      whoLine = `${ic(wait ? 'i-hourglass' : 'i-pause')}<span>${wait ? esc(w || 'Someone') : 'On you'}</span>`;
       line = `${ic('i-moon')}<span>${past ? `${days(past)} past quiet` : 'Went quiet today'}</span>`;
       acts = (wait
           ? `<button class="card__flip" type="button" data-action="chase" aria-label="Chase: ${T}">${ic('i-send')}Chase</button>`
           : `<button class="card__flip" type="button" data-action="pick-up" aria-label="Pick up: ${T}">${ic('i-play')}Pick up</button>`)
-        + `<button class="card__flip card__flip--text" type="button" data-action="still-care" aria-label="Still care: ${T}, back to ${wait ? 'Waiting on Someone' : 'Paused by Me'} with its clock reset">Still care</button>
+        + `<button class="card__flip card__flip--text" type="button" data-action="still-care" aria-label="Still care: ${T}, back to ${wait ? 'Waiting on Someone' : 'My Move'} with its clock reset">Still care</button>
               <div class="more"><button class="card__done card__done--aside" type="button" data-action="aside" aria-label="Set aside: ${T}" title="Set aside">${ic('i-archive')}</button></div>
               <button class="card__done card__done--drop" type="button" data-action="let-go" aria-label="Let it go: ${T}, gone for good" title="Let it go">${ic('i-bin')}</button>`;
     } else if (kind === 'aside') {
@@ -2739,7 +2739,7 @@ const store = (() => {
       ringHtml = took == null ? ring(100, ic('i-check'), '', `Finished ${day(f)}`) : ring(100, took, unitWord(took), `Took ${days(took)}, finished ${day(f)}`);
       whoLine = w ? `${ic('i-person')}<span>${esc(w)}</span>` : `${ic('i-check')}<span>Finished</span>`;
       line = `${ic('i-clock')}<span>${took == null ? '' : took ? `Took ${days(took)} · ` : 'Took under a day · '}finished ${day(f)}</span>`;
-      acts = `<button class="card__flip card__flip--text" type="button" data-action="reopen" aria-label="Reopen: ${T}, back to Paused by Me">${ic('i-reply')}Reopen</button>`;
+      acts = `<button class="card__flip card__flip--text" type="button" data-action="reopen" aria-label="Reopen: ${T}, back to My Move">${ic('i-reply')}Reopen</button>`;
     }
     return `<li class="tile card ${cls}" data-id="${esc(t.id)}">
             <span class="thing ${thing}">${ic(iconOf(t))}</span>
@@ -2780,10 +2780,10 @@ const store = (() => {
     return `<section class="section"><div class="empty empty--app">
           ${logo}
           <h2 class="empty__title">Nothing ongoing yet</h2>
-          <p class="empty__text">Anything you're waiting to hear back on, or have stopped partway through, goes here. It counts the days each one has sat, so nothing slips.</p>
+          <p class="empty__text">Anything you're waiting to hear back on, or where the next step is yours, goes here. It counts the days each one has sat, so nothing slips.</p>
           <ul class="empty__kinds">
             <li><span class="sq sq--wait">${ic('i-hourglass')}</span><span><b>Waiting on Someone</b>Their move: a reply, a refund, a form</span></li>
-            <li><span class="sq sq--paused">${ic('i-pause')}</span><span><b>Paused by Me</b>Your move: something you stopped halfway</span></li>
+            <li><span class="sq sq--paused">${ic('i-pause')}</span><span><b>My Move</b>The next step is yours: started, or they replied</span></li>
           </ul>
           <p class="empty__hint">Add the first one in the bar above.</p>
         </div></section>`;
@@ -2838,7 +2838,7 @@ const store = (() => {
   }
 
   /* ---------- search with nothing in this view ---------- */
-  const VIEW_NAMES = { due: 'Money Due', all: 'Ongoing', waiting: 'Waiting on Someone', paused: 'Paused by Me', quiet: 'Gone Quiet', aside: 'Set Aside', done: 'Done' };
+  const VIEW_NAMES = { due: 'Money Due', all: 'Ongoing', waiting: 'Waiting on Someone', paused: 'My Move', quiet: 'Gone Quiet', aside: 'Set Aside', done: 'Done' };
   function inView(m) {
     const v = ui.view;
     if (v === 'all') return [...m.waiting, ...m.paused, ...m.quiet];
@@ -2861,7 +2861,7 @@ const store = (() => {
       const underway = m.waiting.length + m.paused.length;
       if (!underway && !m.quiet.length) {
         const rest = [m.aside.length && `${m.aside.length} set aside`, m.done.length && `${m.done.length} done`].filter(Boolean).join(', ');
-        return { html: emptyView('sq--all', 'i-tray', 'Nothing underway', `All clear: nothing is waiting on anyone and nothing is paused. ${rest.charAt(0).toUpperCase() + rest.slice(1)}.`) };
+        return { html: emptyView('sq--all', 'i-tray', 'Nothing underway', `All clear: nothing is waiting on anyone and nothing is on you. ${rest.charAt(0).toUpperCase() + rest.slice(1)}.`) };
       }
       const meta = things(underway) + (m.quiet.length ? ` · ${m.quiet.length} gone quiet` : '');
       return { html: chart([{ kind: 'waiting', list: m.waiting, quiet: quietOf('waiting') }, { kind: 'paused', list: m.paused, quiet: quietOf('paused') }], meta, now)
@@ -2875,8 +2875,8 @@ const store = (() => {
       const list = m[v].filter(keep), quiet = quietOf(v).filter(keep);
       if (!list.length && !quiet.length) return { html: v === 'waiting'
         ? emptyView('sq--wait', 'i-hourglass', 'Nobody to wait on', 'When the next move is someone else’s, like a reply or a refund, it shows here with how long it has sat.')
-        : emptyView('sq--paused', 'i-pause', 'Nothing paused', 'When you stop something partway through, it waits here with where you got to.') };
-      const meta = (v === 'waiting' ? `${list.length} waiting` + (person ? ` on ${person.name}` : '') : `${list.length} paused`) + (quiet.length ? ` · ${quiet.length} gone quiet` : '');
+        : emptyView('sq--paused', 'i-pause', 'Nothing on you', 'Anything where the next step is yours waits here: something you started, or a reply you need to act on.') };
+      const meta = (v === 'waiting' ? `${list.length} waiting` + (person ? ` on ${person.name}` : '') : `${list.length} on you`) + (quiet.length ? ` · ${quiet.length} gone quiet` : '');
       return { html: chart([{ kind: v, list, quiet }], meta, now)
         + group(v, list, now, person ? `Waiting on ${person.name}` : '')
         + (quiet.length ? shelf('quiet', quiet, now, 'No movement in 3 weeks · not counted above') : '') };
@@ -2914,11 +2914,11 @@ const store = (() => {
     const k = KIND[kind], L = [...list].sort(byOld), ds = L.map(t => store.daysSat(t, now));
     const bar = d => Math.max(.6, Math.min(d, store.QUIET_DAYS));
     el.setAttribute('aria-label', L.length ? `${k.name}: ${things(L.length)}, sat ${ds.join(', ')} days` : `${k.name}: nothing`);
-    const items = L.slice(0, 4).map((t, i) => `<li><span class="cc-list__name">${esc(title(t))}</span><span class="cc-list__d">${days(ds[i])}</span><span class="cc-list__sub">${esc(kind === 'waiting' ? (who(t) || 'Someone') : (note(t) || 'Paused'))}</span><span class="cc-list__bar"><i style="--d: ${bar(ds[i])}"></i></span></li>`).join('')
+    const items = L.slice(0, 4).map((t, i) => `<li><span class="cc-list__name">${esc(title(t))}</span><span class="cc-list__d">${days(ds[i])}</span><span class="cc-list__sub">${esc(kind === 'waiting' ? (who(t) || 'Someone') : (note(t) || 'My move'))}</span><span class="cc-list__bar"><i style="--d: ${bar(ds[i])}"></i></span></li>`).join('')
       + (L.length > 4 ? `<li class="cc-list__more">and ${L.length - 4} more</li>` : '');
     el.innerHTML = `<div class="cc-mod__top"><span class="cc-disc">${ic(k.icon)}</span><span class="cc-big num">${L.length}</span></div>
       <div class="cc-bars" aria-hidden="true">${ds.slice(0, 6).map(d => `<i style="--d: ${bar(d)}"></i>`).join('')}</div>
-      <ul class="cc-list" aria-hidden="true">${items || `<li class="cc-list__none">${kind === 'waiting' ? 'Nobody to wait on' : 'Nothing paused'}</li>`}</ul>
+      <ul class="cc-list" aria-hidden="true">${items || `<li class="cc-list__none">${kind === 'waiting' ? 'Nobody to wait on' : 'Nothing on you'}</li>`}</ul>
       <div class="cc-mod__title"><span class="nm-short">${k.short}</span><span class="nm-full">${k.name}</span></div>
       <button class="cc-open" type="button" data-action="open-view" data-to="${kind}" aria-label="Show ${k.name}, ${things(L.length)}"></button>`;
   }
@@ -2927,7 +2927,7 @@ const store = (() => {
     el.classList.toggle('cc-long--none', !t);
     if (!t) {
       el.setAttribute('aria-label', `${lab}: nothing`);
-      el.innerHTML = `<div class="cc-mod__top"><span class="cc-disc">${ic(k.icon)}</span></div><div class="cc-track" aria-hidden="true"></div><div class="cc-mod__title">${kind === 'waiting' ? 'Nothing waiting' : 'Nothing paused'}</div><div class="cc-mod__sub">${kind === 'waiting' ? 'Nobody has anything of yours' : 'Nothing stopped partway'}</div>`;
+      el.innerHTML = `<div class="cc-mod__top"><span class="cc-disc">${ic(k.icon)}</span></div><div class="cc-track" aria-hidden="true"></div><div class="cc-mod__title">${kind === 'waiting' ? 'Nothing waiting' : 'Nothing on you'}</div><div class="cc-mod__sub">${kind === 'waiting' ? 'Nobody has anything of yours' : 'No next steps waiting on you'}</div>`;
       return;
     }
     const d = store.daysSat(t, now);
@@ -2985,7 +2985,7 @@ const store = (() => {
     for (const b of $$('[data-sort]')) { const on = b.dataset.sort === ui.sort; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); }
 
     // the Dock: a badge per section (none at zero), the dot under the one showing
-    const DOCK = { all: ['Ongoing', counts.all], waiting: ['Waiting on Someone', counts.waiting], paused: ['Paused by Me', counts.paused], done: ['Done', counts.done], aside: ['Set Aside', counts.aside] };
+    const DOCK = { all: ['Ongoing', counts.all], waiting: ['Waiting on Someone', counts.waiting], paused: ['My Move', counts.paused], done: ['Done', counts.done], aside: ['Set Aside', counts.aside] };
     const dot = $('.dock__dot');
     for (const b of $$('.dock__btn')) {
       const [name, n] = DOCK[b.dataset.view], badge = $('.dock__badge', b);
@@ -3192,16 +3192,16 @@ const store = (() => {
 
   /* ---------- one move on one thing: save, say it, the card fades, everything redraws ---------- */
   const SAY = {
-    replied: ['They Replied', t => `${title(t)} is on you now, in Paused by Me`],
+    replied: ['They Replied', t => `${title(t)} is on you now, in My Move`],
     nowWaiting: ['Now Waiting', t => `${title(t)} now waiting on ${who(t) || 'someone'}`],
     done: ['Done', t => `${title(t)} done`],
     aside: ['Set Aside', t => `${title(t)} set aside`],
-    bringBack: ['Brought Back', t => `${title(t)} back in ${KIND[t.state]?.name || 'Paused by Me'}`],
+    bringBack: ['Brought Back', t => `${title(t)} back in ${KIND[t.state]?.name || 'My Move'}`],
     letGo: ['Let Go', t => `${title(t)} let go`],
     stillCare: ['Still Care', t => `${title(t)} back in ${KIND[t.state]?.name || 'its group'}, clock reset`],
     chase: ['Chased', t => `${title(t)} chased, clock reset`],
     pickUp: ['Picked Up', t => `${title(t)} picked up, clock reset`],
-    reopen: ['Reopened', t => `${title(t)} reopened in Paused by Me`]
+    reopen: ['Reopened', t => `${title(t)} reopened in My Move`]
   };
   function run(name, id, trigger, arg) {
     if (!id) return;
@@ -3326,7 +3326,7 @@ const store = (() => {
     const tx = $('.spot-hit__text', hit);
     tx.textContent = text ? 'Add: ' : 'Type what’s ongoing, then press Return';
     if (text) { const s = document.createElement('span'); s.className = 'spot-hit__title'; s.textContent = text; tx.append(s); }
-    $('.spot-hit__meta', hit).textContent = kind === 'waiting' ? (w ? `Waiting on ${w}` : 'Waiting on Someone') : 'Paused by Me';
+    $('.spot-hit__meta', hit).textContent = kind === 'waiting' ? (w ? `Waiting on ${w}` : 'Waiting on Someone') : 'My Move';
     $$('[data-spot-kind]', panel).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.spotKind === kind)));
   }
   function openSpot(opener) {
@@ -3475,7 +3475,7 @@ const store = (() => {
     const r = store.act.edit(ed.id, ch);
     render();
     if (!r) return closeEdit();
-    const T = title(r.after), names = { waiting: 'Waiting on Someone', paused: 'Paused by Me', aside: 'Set Aside', done: 'Done' };
+    const T = title(r.after), names = { waiting: 'Waiting on Someone', paused: 'My Move', aside: 'Set Aside', done: 'Done' };
     const body = ch.state ? `${T} saved, now in ${names[ch.state]}` : ch.updates ? `${T} saved with ${ch.updates.length === 1 ? 'an update' : `${ch.updates.length} updates`}` : `${T} saved`;
     closeEdit(() => did(r, 'Saved', body));
   }
