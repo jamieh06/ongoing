@@ -1906,12 +1906,26 @@ svg.ic--fill { fill: currentColor; stroke: none; }
 .qa__send { width: 40px; height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 18px; }
 .qa__send:disabled { opacity: .5; }
 .qa__acts { display: flex; justify-content: space-between; gap: 8px; }
+/* which model answers and how hard it thinks: two small menus, remembered on this device */
+.qa__pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.qa-sel { position: relative; display: inline-flex; }
+.qa-sel select {
+  height: 30px; margin: 0; padding: 0 28px 0 12px; border: 0; border-radius: 15px; outline-offset: 2px;
+  -webkit-appearance: none; appearance: none;
+  font: inherit; font-size: 12px; font-weight: 500; color: inherit;
+  background: var(--dt-chip); box-shadow: inset 0 1px 0 rgba(255,255,255,.30), inset 0 0 0 .5px rgba(255,255,255,.16);
+  cursor: pointer;
+}
+.qa-sel select:hover { background: color-mix(in srgb, var(--dt-chip), var(--accent) 10%); }
+.qa-sel::after { content: ""; position: absolute; right: 12px; top: 50%; width: 5px; height: 5px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: translateY(-70%) rotate(45deg); opacity: .7; pointer-events: none; }
 @media (max-width: 640px), (pointer: coarse) {
   .qa-msg, .qa-try { font-size: 15px; line-height: 20px; }
   .qa__field { padding: 11px 16px; }
   .qa__send { width: 44px; height: 44px; }
   .qa-try { min-height: 44px; border-radius: 22px; }
   .qa-note .dt__cancel { height: 36px; border-radius: 18px; }
+  .qa-sel select { height: 44px; border-radius: 22px; padding: 0 32px 0 16px; font-size: 16px; }
+  .qa-sel::after { right: 15px; }
 }
 @media (max-width: 1023px), (max-height: 619px) { .qa__scroll { min-height: 120px; } }
 @media (prefers-reduced-motion: reduce) { .qa-msg--wait span { animation: none; opacity: .6; } }
@@ -2262,6 +2276,10 @@ svg.ic--fill { fill: currentColor; stroke: none; }
         <div class="dt-tile dt-field qa__field"><textarea id="qa-in" rows="1" maxlength="2000" aria-label="Your question" placeholder="Ask about your ongoing things" enterkeyhint="send"></textarea></div>
         <button class="dt__save qa__send" type="submit" aria-label="Send"><svg class="ic" aria-hidden="true"><use href="#i-up"></use></svg></button>
       </form>
+      <div class="qa__pick" role="group" aria-label="How Claude answers">
+        <label class="qa-sel"><select id="qa-model" aria-label="Model"></select></label>
+        <label class="qa-sel"><select id="qa-effort" aria-label="Effort"></select></label>
+      </div>
       <div class="qa__acts">
         <button class="dt__cancel" type="button" data-qa="close">Close</button>
         <button class="dt__cancel" type="button" data-qa="new">New Chat</button>
@@ -3762,6 +3780,22 @@ const store = (() => {
   const ASK_URL = SUPABASE_URL + '/functions/v1/ask-claude';
   const qaEl = $('.qa'), qaLog = $('.qa-log'), qaIn = $('#qa-in'), qaForm = $('#qa-form'), qaSend = $('.qa__send'), qaScroll = $('.qa__scroll');
   const qa = { msgs: [], focus: null, busy: false, err: '', run: 0, opener: null, closing: 0 };
+  // the model that answers and how hard it thinks; the function only accepts these, and uses the first of each otherwise
+  const QA_MODELS = [['claude-haiku-5-5', 'Haiku 5.5'], ['claude-sonnet-5-5', 'Sonnet 5.5'], ['claude-opus-5-5', 'Opus 5.5'], ['claude-fable-5-2', 'Fable 5.2']];
+  const QA_EFFORTS = [['low', 'Low effort'], ['medium', 'Medium effort'], ['high', 'High effort']];
+  const QA_PREF = 'ongoing.ask';
+  const qaModel = $('#qa-model'), qaEffort = $('#qa-effort');
+  const qaPref = (() => {
+    let p = null; try { p = JSON.parse(localStorage.getItem(QA_PREF)); } catch { /* not set */ }
+    const pick = (list, v) => (list.some(o => o[0] === v) ? v : list[0][0]);
+    return { model: pick(QA_MODELS, p && p.model), effort: pick(QA_EFFORTS, p && p.effort) };
+  })();
+  const qaOpts = (list, on) => list.map(([v, name]) => `<option value="${v}"${v === on ? ' selected' : ''}>${name}</option>`).join('');
+  qaModel.innerHTML = qaOpts(QA_MODELS, qaPref.model); qaEffort.innerHTML = qaOpts(QA_EFFORTS, qaPref.effort);
+  for (const el of [qaModel, qaEffort]) el.addEventListener('change', () => {
+    qaPref.model = qaModel.value; qaPref.effort = qaEffort.value;
+    try { localStorage.setItem(QA_PREF, JSON.stringify(qaPref)); } catch { /* for this visit only */ }
+  });
   const QA_TRY = ['What should I chase first?', 'What’s on me to do?', 'What has gone quiet?'];
   const QA_TRY_ONE = ['Where did this get to?', 'What’s my next step?', 'How long has this been going?'];
   // what Claude gets to read: every thing as the app holds it, dates as plain days; old Done things beyond 40 are left out
@@ -3810,7 +3844,7 @@ const store = (() => {
       const r = await fetch(ASK_URL, {
         method: 'POST',
         headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ app: 'ongoing', context: qaContext(), messages: qa.msgs }),
+        body: JSON.stringify({ app: 'ongoing', model: qaPref.model, effort: qaPref.effort, context: qaContext(), messages: qa.msgs }),
       });
       let data = null; try { data = await r.json(); } catch { /* not JSON */ }
       if (!r.ok) err = r.status === 401 ? 'signin' : (data && data.message) || `Claude couldn’t answer (error ${r.status}).`;
