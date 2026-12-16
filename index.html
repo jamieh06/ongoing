@@ -1877,6 +1877,44 @@ svg.ic--fill { fill: currentColor; stroke: none; }
   .side__sync .navrow { min-height: 44px; }
   .menu__item { min-height: 44px; }
 }
+
+/* Ask Claude: its row above Sync, and the chat sheet (the edit sheet's glass; your questions on blue tiles) */
+.sq--claude { --c: #d97757; }
+.qa .dt__head { padding-bottom: 10px; }
+.qa__scroll { padding-top: 4px; }
+.qa-log { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 8px 0 4px; list-style: none; }
+.qa-msg {
+  max-width: 88%; padding: 9px 14px; border-radius: 18px;
+  font-size: 13px; line-height: 18px; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.qa-msg--me { align-self: flex-end; border-bottom-right-radius: 6px; background: var(--dt-tile); color: var(--dt-on-tile); box-shadow: var(--dt-tile-rim); }
+.qa-msg--ai { align-self: flex-start; border-bottom-left-radius: 6px; background: var(--dt-chip); box-shadow: inset 0 1px 0 rgba(255,255,255,.30), inset 0 0 0 .5px rgba(255,255,255,.16); }
+.qa-msg--wait { display: flex; gap: 5px; padding: 14px 16px; }
+.qa-msg--wait span { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .35; animation: qa-dot 1.2s infinite ease-in-out; }
+.qa-msg--wait span:nth-child(2) { animation-delay: .15s; }
+.qa-msg--wait span:nth-child(3) { animation-delay: .3s; }
+@keyframes qa-dot { 0%, 60%, 100% { opacity: .3; transform: none; } 30% { opacity: .9; transform: translateY(-2px); } }
+.qa-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 2px; font-size: 12px; line-height: 16px; color: var(--panel-text-2); }
+.qa-note .dt__cancel { height: 28px; padding: 0 12px; border-radius: 14px; font-size: 12px; }
+.qa-start { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 4px 0; }
+.qa-start__head { margin: 0 0 2px; font-size: 13px; font-weight: 600; line-height: 16px; color: var(--panel-text-2); }
+.qa-try { min-height: 32px; padding: 6px 14px; border-radius: 16px; font-size: 13px; line-height: 18px; text-align: left; background: var(--dt-chip); box-shadow: inset 0 1px 0 rgba(255,255,255,.30), inset 0 0 0 .5px rgba(255,255,255,.16); transition: background-color 150ms var(--ease-snap); }
+.qa-try:hover { background: color-mix(in srgb, var(--dt-chip), var(--accent) 10%); }
+.qa__foot { flex-direction: column; align-items: stretch; gap: 10px; }
+.qa__form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.qa__field textarea { max-height: 108px; overflow-y: auto; }
+.qa__send { width: 40px; height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 18px; }
+.qa__send:disabled { opacity: .5; }
+.qa__acts { display: flex; justify-content: space-between; gap: 8px; }
+@media (max-width: 640px), (pointer: coarse) {
+  .qa-msg, .qa-try { font-size: 15px; line-height: 20px; }
+  .qa__field { padding: 11px 16px; }
+  .qa__send { width: 44px; height: 44px; }
+  .qa-try { min-height: 44px; border-radius: 22px; }
+  .qa-note .dt__cancel { height: 36px; border-radius: 18px; }
+}
+@media (max-width: 1023px), (max-height: 619px) { .qa__scroll { min-height: 120px; } }
+@media (prefers-reduced-motion: reduce) { .qa-msg--wait span { animation: none; opacity: .6; } }
 </style>
 </head>
 
@@ -1920,6 +1958,8 @@ svg.ic--fill { fill: currentColor; stroke: none; }
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.6 6.4v11.2l8.8-5.6z"></path></symbol>
   <!-- a thing whose icon key isn't in the set -->
   <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7.4 18.4a4.2 4.2 0 0 1-.6-8.36 5.4 5.4 0 0 1 10.5 1.1 3.65 3.65 0 0 1-.5 7.26Z"></path></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M11 4.2l1.7 4.6a2 2 0 0 0 1.2 1.2l4.6 1.7-4.6 1.7a2 2 0 0 0-1.2 1.2L11 19.2l-1.7-4.6a2 2 0 0 0-1.2-1.2l-4.6-1.7 4.6-1.7a2 2 0 0 0 1.2-1.2z"></path><path d="M18.6 3.6v3.2M17 5.2h3.2"></path></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 18.5V6M6.6 11.2L12 5.8l5.4 5.4" stroke-width="2.4"></path></symbol>
   <symbol id="i-thing" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"></circle><circle cx="8.6" cy="12" r="1.15" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none"></circle><circle cx="15.4" cy="12" r="1.15" fill="currentColor" stroke="none"></circle></symbol>
 </svg>
 
@@ -2001,6 +2041,7 @@ svg.ic--fill { fill: currentColor; stroke: none; }
       <ul class="nav side__who" data-nav="who"></ul>
 
       <div class="side__sync">
+        <button class="navrow" type="button" data-qa="open" aria-haspopup="dialog"><span class="sq sq--claude"><svg class="ic" aria-hidden="true"><use href="#i-spark"></use></svg></span><span class="navrow__label">Ask Claude</span></button>
         <button class="navrow" type="button" data-sync="open" aria-haspopup="dialog"><span class="sq sq--all"><svg class="ic" aria-hidden="true"><use href="#i-cloud"></use></svg></span><span class="navrow__label">Sync</span><span class="navrow__count" id="sync-state">Off</span></button>
       </div>
     </nav>
@@ -2046,6 +2087,7 @@ svg.ic--fill { fill: currentColor; stroke: none; }
       <ul class="menu" id="card-menu" role="menu" hidden>
         <li role="none"><button class="menu__item" type="button" role="menuitem" data-action="aside"><svg class="ic" aria-hidden="true"><use href="#i-archive"></use></svg>Set Aside</button></li>
         <li role="none"><button class="menu__item" type="button" role="menuitem" data-action="edit"><svg class="ic" aria-hidden="true"><use href="#i-pencil"></use></svg>Edit…</button></li>
+        <li role="none"><button class="menu__item" type="button" role="menuitem" data-action="ask-claude"><svg class="ic" aria-hidden="true"><use href="#i-spark"></use></svg>Ask Claude…</button></li>
         <li class="menu__sep" role="separator"></li>
         <li role="none"><button class="menu__item menu__item--drop" type="button" role="menuitem" data-action="let-go"><svg class="ic" aria-hidden="true"><use href="#i-bin"></use></svg>Let It Go</button></li>
       </ul>
@@ -2200,6 +2242,30 @@ svg.ic--fill { fill: currentColor; stroke: none; }
         <button class="dt__cancel" type="button" data-sy="out" hidden>Sign Out</button>
         <button class="dt__save" type="submit" form="sy-form" data-sy="go">Sign In</button>
       </span>
+    </footer>
+  </div>
+</dialog>
+
+<!-- Ask Claude: a question about what's in the app, answered by Claude. Answer only: it can't change anything.
+     The question goes to the Supabase function "ask-claude", which holds the Claude API key. -->
+<dialog class="dt qa" aria-labelledby="qa-h">
+  <div class="dt__glass rim" tabindex="-1">
+    <header class="dt__head">
+      <h2 class="sy__title" id="qa-h">Ask Claude</h2>
+      <p class="sy__text" id="qa-sub"></p>
+    </header>
+    <div class="dt__scroll qa__scroll">
+      <ol class="qa-log" aria-label="Conversation" aria-live="polite"></ol>
+    </div>
+    <footer class="dt__foot qa__foot">
+      <form class="qa__form" id="qa-form" autocomplete="off">
+        <div class="dt-tile dt-field qa__field"><textarea id="qa-in" rows="1" maxlength="2000" aria-label="Your question" placeholder="Ask about your ongoing things" enterkeyhint="send"></textarea></div>
+        <button class="dt__save qa__send" type="submit" aria-label="Send"><svg class="ic" aria-hidden="true"><use href="#i-up"></use></svg></button>
+      </form>
+      <div class="qa__acts">
+        <button class="dt__cancel" type="button" data-qa="close">Close</button>
+        <button class="dt__cancel" type="button" data-qa="new">New Chat</button>
+      </div>
     </footer>
   </div>
 </dialog>
@@ -3690,6 +3756,131 @@ const store = (() => {
   renderSync();
   setTimeout(runSync, 0);
 
+  /* ---------- Ask Claude: a question about what's here, answered by Claude. Answer only: nothing it says
+     changes the list. The question, the chat so far and the things go to the Supabase function "ask-claude",
+     which holds the Claude API key and only answers the signed-in owner. The chat lasts until the page reloads. ---------- */
+  const ASK_URL = SUPABASE_URL + '/functions/v1/ask-claude';
+  const qaEl = $('.qa'), qaLog = $('.qa-log'), qaIn = $('#qa-in'), qaForm = $('#qa-form'), qaSend = $('.qa__send'), qaScroll = $('.qa__scroll');
+  const qa = { msgs: [], focus: null, busy: false, err: '', run: 0, opener: null, closing: 0 };
+  const QA_TRY = ['What should I chase first?', 'What’s on me to do?', 'What has gone quiet?'];
+  const QA_TRY_ONE = ['Where did this get to?', 'What’s my next step?', 'How long has this been going?'];
+  // what Claude gets to read: every thing as the app holds it, dates as plain days; old Done things beyond 40 are left out
+  function qaContext() {
+    const now = Date.now();
+    const iso = ms => { const n = Number(ms); return ms != null && Number.isFinite(n) ? new Date(n).toLocaleDateString('en-CA') : undefined; };
+    const all = store.things();
+    const done = all.filter(t => t.state === 'done').sort((a, b) => (Number(b.doneAt) || store.movedAt(b)) - (Number(a.doneAt) || store.movedAt(a))).slice(0, 40);
+    const list = [...all.filter(t => t.state !== 'done'), ...done].map(t => ({
+      id: String(t.id).slice(0, 8), title: title(t), state: t.state, waitingOn: who(t) || undefined, note: note(t) || undefined,
+      owed: owed(t) || undefined, daysSat: t.state === 'done' ? undefined : store.daysSat(t, now), quiet: store.isQuiet(t, now) || undefined,
+      added: iso(t.createdAt), lastMoved: iso(store.movedAt(t)), done: t.state === 'done' ? iso(t.doneAt) : undefined,
+      log: Array.isArray(t.log) ? t.log.filter(l => l && str(l.text)).slice(-12).map(l => ({ on: iso(l.t), text: str(l.text) })) : undefined,
+    }));
+    const f = qa.focus && store.find(qa.focus);
+    return {
+      today: new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+      view: VIEW_NAMES[ui.view] || ui.view, search: ui.q || undefined,
+      focus: f ? { id: String(f.id).slice(0, 8), title: title(f) } : undefined,
+      things: list,
+    };
+  }
+  function renderQa() {
+    const f = qa.focus && store.find(qa.focus);
+    $('#qa-sub').textContent = f ? `About “${title(f)}”. Claude can read your things but can’t change them.` : 'Claude can read everything in Ongoing but can’t change anything.';
+    qaIn.placeholder = f ? 'Ask about this' : 'Ask about your ongoing things';
+    let html = qa.msgs.map(m => `<li class="qa-msg qa-msg--${m.role === 'user' ? 'me' : 'ai'}">${m.role === 'user' ? '<span class="visually-hidden">You: </span>' : '<span class="visually-hidden">Claude: </span>'}${esc(m.content)}</li>`).join('');
+    if (!qa.msgs.length && !qa.err) html = `<li class="qa-start"><p class="qa-start__head">Try asking</p>${(f ? QA_TRY_ONE : QA_TRY).map(q => `<button class="qa-try" type="button" data-qa="try">${esc(q)}</button>`).join('')}</li>`;
+    if (qa.busy) html += '<li class="qa-msg qa-msg--ai qa-msg--wait" role="status" aria-label="Claude is thinking"><span></span><span></span><span></span></li>';
+    if (qa.err === 'signin') html += '<li class="qa-note" role="alert">Sign in under Sync to ask Claude. <button class="dt__cancel" type="button" data-qa="sync">Open Sync</button></li>';
+    else if (qa.err) html += `<li class="qa-note" role="alert">${esc(qa.err)} ${qa.msgs.length && qa.msgs[qa.msgs.length - 1].role === 'user' ? '<button class="dt__cancel" type="button" data-qa="retry">Try Again</button>' : ''}</li>`;
+    qaLog.innerHTML = html;
+    qaSend.disabled = qa.busy;
+    qaScroll.scrollTop = qaScroll.scrollHeight;
+  }
+  // send the chat as it stands (its last message is the question) and add Claude's answer
+  async function qaRun() {
+    const last = qa.msgs[qa.msgs.length - 1];
+    if (qa.busy || !last || last.role !== 'user') return;
+    if (!session) { qa.err = 'signin'; return renderQa(); }
+    const run = ++qa.run;
+    qa.busy = true; qa.err = ''; renderQa();
+    let answer = '', err = '';
+    try {
+      await ensureToken();
+      const r = await fetch(ASK_URL, {
+        method: 'POST',
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ app: 'ongoing', context: qaContext(), messages: qa.msgs }),
+      });
+      let data = null; try { data = await r.json(); } catch { /* not JSON */ }
+      if (!r.ok) err = r.status === 401 ? 'signin' : (data && data.message) || `Claude couldn’t answer (error ${r.status}).`;
+      else answer = String((data && data.answer) || '').trim() || 'Claude didn’t give an answer. Try asking again.';
+    } catch {
+      err = !session ? 'signin' : !navigator.onLine ? 'You’re offline. Try again when you’re back online.' : 'Couldn’t reach Claude. Check the connection and try again.';
+    }
+    if (run !== qa.run) return;   // New Chat was pressed meanwhile: this answer belongs to the old chat
+    qa.busy = false; qa.err = err;
+    if (answer) qa.msgs.push({ role: 'assistant', content: answer });
+    renderQa();
+  }
+  function qaAsk(text) {
+    text = str(text);
+    if (!text || qa.busy) return;
+    if (qa.msgs.length && qa.msgs[qa.msgs.length - 1].role === 'user') qa.msgs.pop();   // an unanswered question is replaced, not doubled
+    qa.msgs.push({ role: 'user', content: text });
+    qaIn.value = ''; grow(qaIn);
+    qaRun();
+  }
+  function qaNew(focus = null) { qa.run++; qa.msgs = []; qa.busy = false; qa.err = ''; qa.focus = focus; }
+  // from a card's "…" menu: a fresh chat about that thing. From the sidebar: the chat carries on where it was.
+  function openQa(opener, id) {
+    closeMenu(false); closeAsk(false);
+    if (sp.open) { sp.open = false; renderSpot(); }
+    clearTimeout(qa.closing); qa.closing = 0;
+    qa.opener = opener || null;
+    if (id && id !== qa.focus) qaNew(id);
+    else if (qa.focus && !store.find(qa.focus)) qaNew();
+    if (qa.err === 'signin' && session) qa.err = '';
+    renderQa();
+    if (!qaEl.open) qaEl.showModal();
+    qaEl.classList.remove('is-out');
+    grow(qaIn);
+    if (matchMedia('(pointer: fine)').matches) qaIn.focus(); else $('.dt__glass', qaEl).focus();
+    void qaEl.offsetWidth;
+    qaEl.classList.add('is-in');
+    qaScroll.scrollTop = qaScroll.scrollHeight;
+  }
+  function closeQa() {
+    if (!qaEl.open || qa.closing) return;
+    qaEl.classList.remove('is-in'); qaEl.classList.add('is-out');
+    qa.closing = setTimeout(() => qaEl.close(), still() ? 150 : 220);
+  }
+  qaEl.addEventListener('close', () => {
+    clearTimeout(qa.closing); qa.closing = 0;
+    qaEl.classList.remove('is-in', 'is-out');
+    (qa.opener?.isConnected ? qa.opener : $('[data-qa="open"]'))?.focus({ preventScroll: true });
+    qa.opener = null;
+  });
+  qaEl.addEventListener('cancel', e => { e.preventDefault(); closeQa(); });
+  qaEl.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); closeQa(); }
+    else if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target === qaIn) { e.preventDefault(); qaAsk(qaIn.value); }
+    e.stopPropagation();
+  });
+  qaEl.addEventListener('click', e => {
+    const b = e.target.closest('button[data-qa]');
+    if (!b) return;
+    const a = b.dataset.qa;
+    if (a === 'close') closeQa();
+    else if (a === 'new') { qaNew(); renderQa(); qaIn.focus(); }
+    else if (a === 'try') qaAsk(b.textContent);
+    else if (a === 'retry') qaRun();
+    else if (a === 'sync') { const from = qa.opener; qa.opener = null; qaEl.close(); openSync(from || $('[data-qa="open"]')); }
+  });
+  qaForm.addEventListener('submit', e => { e.preventDefault(); qaAsk(qaIn.value); });
+  qaIn.addEventListener('input', () => grow(qaIn));
+  $('[data-qa="open"]').addEventListener('click', e => openQa(e.currentTarget));
+
   /* ---------- every button with a data-action ---------- */
   const CARD_ACTS = { done: 'done', aside: 'aside', 'let-go': 'letGo', 'still-care': 'stillCare', chase: 'chase', 'pick-up': 'pickUp', 'bring-back': 'bringBack', reopen: 'reopen' };
   document.addEventListener('click', e => {
@@ -3700,6 +3891,7 @@ const store = (() => {
       const { id, btn } = mn;
       closeMenu(false);
       if (a === 'edit') openEdit(id, btn);
+      else if (a === 'ask-claude') openQa(btn, id);
       else if (CARD_ACTS[a]) run(CARD_ACTS[a], id, btn);
       return;
     }
@@ -3728,7 +3920,7 @@ const store = (() => {
 
   /* ---------- keys: Esc closes the top-most surface; Cmd+Z undoes; Cmd+K adds; / searches ---------- */
   document.addEventListener('keydown', e => {
-    if (dtEl.open || syEl.open) return;   // the sheets handle their own keys
+    if (dtEl.open || syEl.open || qaEl.open) return;   // the sheets handle their own keys
     const typing = isTyping(e.target);
     if (e.key === 'Escape') {
       if (!ask.hidden) { e.preventDefault(); closeAsk(); return; }
