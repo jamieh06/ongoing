@@ -1552,6 +1552,8 @@ svg.ic--fill { fill: currentColor; stroke: none; }
   transition: box-shadow 150ms var(--ease-snap);
 }
 .spot-field::placeholder { color: var(--panel-text-2); opacity: 1; }
+/* "Got to" is a textarea so a note can keep its line breaks (Shift+Return); one line tall until it needs more */
+.spot-field--note { display: block; height: auto; min-height: 30px; max-height: 132px; padding: 6px 11px; border: 0; font-family: inherit; line-height: 18px; resize: none; overflow-y: auto; }
 .spot-field:focus-visible { outline: 0; box-shadow: var(--dt-glow); }
 .chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {
@@ -1825,7 +1827,10 @@ svg.ic--fill { fill: currentColor; stroke: none; }
   .dt__scroll { padding: 0 16px 12px; }
   .dt__foot { margin: 0 16px; padding: 12px 0 16px; }
   .dt__glass { max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); }
+  /* the cards behind showed through the sheet on a phone: a near-solid backing, still blurred and rimmed */
+  .dt__glass { background: rgba(244, 246, 250, .88); }
 }
+@media (max-width: 640px) and (prefers-color-scheme: dark) { .dt__glass { background: rgba(36, 38, 44, .90); } }
 /* phones and touch: 44px hit areas, and 16px text so fields don't zoom the page */
 @media (max-width: 640px), (pointer: coarse) {
   .chip, .spot-field, .ask__btn, .ask__input { min-height: 36px; }
@@ -1835,6 +1840,7 @@ svg.ic--fill { fill: currentColor; stroke: none; }
   .dt-pill { height: 44px; border-radius: 22px; }
   .dt__cancel, .dt__save { height: 44px; border-radius: 22px; }
   .spot-field, .ask__input, .dt-field :is(input, textarea), .dt-upd__input, .dt__title { font-size: 16px; }
+  .spot-field--note { min-height: 36px; padding: 7px 11px; line-height: 22px; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .spot-panel, .banner, .ask { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(246, 246, 248, .98); }
@@ -1876,6 +1882,41 @@ svg.ic--fill { fill: currentColor; stroke: none; }
   .sy :is(.dt__cancel, .dt__save) { height: 44px; border-radius: 22px; }
   .side__sync .navrow { min-height: 44px; }
   .menu__item { min-height: 44px; }
+}
+
+/* a thing's details, read only: the whole note in plain text, the facts, the updates. The sheet scrolls, never the note. */
+.dt.dv { bottom: auto; }
+.dv .dt__glass { height: auto; max-height: calc(100vh - 128px); max-height: calc(100dvh - 128px); }
+.dv__title { margin: 0; font-size: 20px; font-weight: 700; line-height: 26px; overflow-wrap: anywhere; }
+.dv__state { margin: 4px 0 0; font-size: 15px; font-weight: 500; line-height: 20px; color: var(--panel-text-2); }
+.dv__note { font-size: 15px; line-height: 21px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dv__note.is-none { color: var(--panel-text-2); }
+.dv :is(.dv__title, .dv__note, .dv__facts, .dt-log__text) { -webkit-user-select: text; user-select: text; }
+.dv__note a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.dv__facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; font-size: 15px; line-height: 20px; }
+.dv__facts dt { color: var(--panel-text-2); }
+.dv__facts dd { margin: 0; overflow-wrap: anywhere; }
+.dv .dt-log__text { font-size: 15px; line-height: 20px; white-space: pre-wrap; }
+.dv .dt-log__when { font-size: 13px; line-height: 20px; }
+.dv .dt-log__none { font-size: 15px; }
+.dv__acts { display: flex; gap: 8px; }
+.dv__acts [hidden] { display: none; }
+@media (max-width: 640px), (pointer: coarse) {
+  .dv :is(.dt__cancel, .dt__save) { height: 44px; border-radius: 22px; font-size: 15px; }
+}
+
+/* cards open their details: they look tappable (no hover tint, so nothing sticks on a phone; a press tint on touch) */
+.pane__scroll :is(.card, .quiet)[data-id] { cursor: pointer; }
+.pane__scroll :is(.card, .quiet)[data-id] :is(button, a) { cursor: default; }
+@media (hover: none) {
+  .pane__scroll .card[data-id]:active:not(:has(button:active)) { filter: brightness(.94); }
+  .pane__scroll .quiet[data-id]:active:not(:has(button:active)) .quiet__in { filter: brightness(.94); }
+}
+
+/* every field at 16px or more on phones, so iPhone never zooms the page when one is focused. Needs to beat
+   ".dt :is(textarea, input) { font: inherit }", which otherwise leaves the title and "Add an Update" at 13px. */
+@media (max-width: 640px), (pointer: coarse) {
+  .dt :is(.dt-field :is(input, textarea), .dt-upd__input, .dt__title), :is(input, textarea, select) { font-size: max(16px, 1em); }
 }
 
 /* Ask Claude: its row above Sync, and the chat sheet (the edit sheet's glass; your questions on blue tiles) */
@@ -2090,7 +2131,7 @@ svg.ic--fill { fill: currentColor; stroke: none; }
         </div>
         <div class="spot-opt">
           <label class="spot-opt__head" for="spot-note">Got to</label>
-          <input class="spot-field" id="spot-note" type="text" maxlength="200" placeholder="Where it got to (optional)" autocomplete="off" enterkeyhint="done">
+          <textarea class="spot-field spot-field--note" id="spot-note" rows="1" maxlength="10000" placeholder="Where it got to (optional)" autocomplete="off" enterkeyhint="done"></textarea>
         </div>
       </div>
 
@@ -2205,7 +2246,7 @@ svg.ic--fill { fill: currentColor; stroke: none; }
       </section>
       <section class="dt-sec" aria-labelledby="dt-h-note">
         <h3 class="dt-sec__head" id="dt-h-note">Where It Got To</h3>
-        <div class="dt-tile dt-field"><textarea id="dt-note" rows="1" maxlength="200" aria-labelledby="dt-h-note" placeholder="Add where it got to"></textarea></div>
+        <div class="dt-tile dt-field"><textarea id="dt-note" rows="1" maxlength="10000" aria-labelledby="dt-h-note" placeholder="Add where it got to"></textarea></div>
       </section>
       <section class="dt-sec" aria-labelledby="dt-h-state">
         <h3 class="dt-sec__head" id="dt-h-state">State</h3>
@@ -2225,7 +2266,7 @@ svg.ic--fill { fill: currentColor; stroke: none; }
         <div class="dt-tile dt-log-tile">
           <form class="dt-upd" autocomplete="off">
             <span class="dt-upd__icon" aria-hidden="true"><svg class="ic"><use href="#i-plus-circle"></use></svg></span>
-            <input class="dt-upd__input" id="dt-upd" type="text" maxlength="200" aria-label="Add an update" placeholder="Add an Update" enterkeyhint="done">
+            <input class="dt-upd__input" id="dt-upd" type="text" maxlength="1000" aria-label="Add an update" placeholder="Add an Update" enterkeyhint="done">
           </form>
           <ol class="dt-log" aria-label="Updates, newest first"></ol>
         </div>
@@ -2284,6 +2325,37 @@ svg.ic--fill { fill: currentColor; stroke: none; }
         <button class="dt__cancel" type="button" data-qa="close">Close</button>
         <button class="dt__cancel" type="button" data-qa="new">New Chat</button>
       </div>
+    </footer>
+  </div>
+</dialog>
+
+<!-- A thing's details, read only: tapping a card opens this; Edit opens the edit sheet -->
+<dialog class="dt dv" aria-labelledby="dv-title">
+  <div class="dt__glass rim" tabindex="-1">
+    <header class="dt__head">
+      <h2 class="dv__title" id="dv-title"></h2>
+      <p class="dv__state" id="dv-state"></p>
+    </header>
+    <div class="dt__scroll">
+      <section class="dt-sec" aria-labelledby="dv-h-note">
+        <h3 class="dt-sec__head" id="dv-h-note">Where It Got To</h3>
+        <div class="dv__note" id="dv-note"></div>
+      </section>
+      <section class="dt-sec" aria-labelledby="dv-h-facts">
+        <h3 class="dt-sec__head" id="dv-h-facts">Details</h3>
+        <dl class="dv__facts" id="dv-facts"></dl>
+      </section>
+      <section class="dt-sec" aria-labelledby="dv-h-log">
+        <h3 class="dt-sec__head" id="dv-h-log">Updates <span class="dt-sec__count" id="dv-log-count"></span></h3>
+        <div class="dt-tile dt-log-tile"><ol class="dt-log dv__log" aria-label="Updates, newest first"></ol></div>
+      </section>
+    </div>
+    <footer class="dt__foot">
+      <button class="dt__cancel" type="button" data-dv="close">Close</button>
+      <span class="dv__acts">
+        <button class="dt__cancel" type="button" data-dv="edit">Edit</button>
+        <button class="dt__save" type="button" data-dv="done">Done</button>
+      </span>
     </footer>
   </div>
 </dialog>
@@ -2665,7 +2737,7 @@ const store = (() => {
   function card(t, now) {
     const d = store.daysSat(t, now), wait = t.state === 'waiting', T = esc(title(t)), n = note(t);
     const fill = (Math.min(d, store.QUIET_DAYS) / store.QUIET_DAYS * 100).toFixed(1);
-    return `<li class="tile card card--${wait ? 'wait' : 'paused'}" data-id="${esc(t.id)}">
+    return `<li class="tile card card--${wait ? 'wait' : 'paused'}" data-id="${esc(t.id)}" tabindex="0">
             <span class="thing thing--${wait ? 'wait' : 'paused'}">${ic(iconOf(t))}</span>
             <div class="age-ring" role="img" aria-label="Sat for ${days(d)}; goes quiet at ${store.QUIET_DAYS}"><svg viewBox="0 0 46 46" aria-hidden="true"><circle class="age-ring__track" cx="23" cy="23" r="19.75"></circle><circle class="age-ring__fill" cx="23" cy="23" r="19.75" pathLength="100" stroke-dasharray="${fill} 100"></circle></svg><span class="age-ring__n" aria-hidden="true">${d}<small>${d === 1 ? 'day' : 'days'}</small></span></div>
             <div class="card__text">
@@ -2702,7 +2774,7 @@ const store = (() => {
     const wait = t.state === 'waiting', T = esc(title(t)), n = note(t), d = store.daysSat(t, now);
     const meta = (wait ? (who(t) || 'Someone') : 'My move') + (n ? ' · ' + n : '');
     const back = wait ? 'Waiting on Someone' : 'My Move';
-    return `<li class="quiet" data-id="${esc(t.id)}">
+    return `<li class="quiet" data-id="${esc(t.id)}" tabindex="0">
               <div class="quiet__in">
                 <span class="thing thing--${wait ? 'wait' : 'paused'} thing--quiet">${ic(iconOf(t))}</span>
                 <div class="quiet__text">
@@ -2827,7 +2899,7 @@ const store = (() => {
       line = `${ic('i-clock')}<span>${took == null ? '' : took ? `Took ${days(took)} · ` : 'Took under a day · '}finished ${day(f)}</span>`;
       acts = `<button class="card__flip card__flip--text" type="button" data-action="reopen" aria-label="Reopen: ${T}, back to My Move">${ic('i-reply')}Reopen</button>`;
     }
-    return `<li class="tile card ${cls}" data-id="${esc(t.id)}">
+    return `<li class="tile card ${cls}" data-id="${esc(t.id)}" tabindex="0">
             <span class="thing ${thing}">${ic(iconOf(t))}</span>
             ${ringHtml}
             <div class="card__text">
@@ -3021,7 +3093,7 @@ const store = (() => {
     el.innerHTML = `<div class="cc-mod__top"><span class="cc-disc">${ic(iconOf(t))}</span><span class="cc-big num">${d}<small>${d === 1 ? 'day' : 'days'}</small></span></div>
       <div class="cc-track" aria-hidden="true"><i style="--d: ${Math.max(.6, Math.min(d, store.QUIET_DAYS))}"></i></div>
       <div class="cc-mod__title">${esc(title(t))}</div><div class="cc-mod__sub">${lab}</div>
-      <button class="cc-open" type="button" data-action="open-thing" data-id="${esc(t.id)}" aria-label="Edit ${esc(title(t))}, ${lab.toLowerCase()} at ${days(d)}"></button>`;
+      <button class="cc-open" type="button" data-action="open-thing" data-id="${esc(t.id)}" aria-label="Open ${esc(title(t))}, ${lab.toLowerCase()} at ${days(d)}"></button>`;
   }
   function ccPill(el, label, sub) {
     $('.cc-pill__sub', el).textContent = sub;
@@ -3083,6 +3155,7 @@ const store = (() => {
     dot.hidden = !DOCK[ui.view];
 
     reanchor();
+    syncDetails();
     requestAnimationFrame(declutter);
   }
 
@@ -3156,6 +3229,9 @@ const store = (() => {
   const isTyping = el => !!el?.closest?.('input, textarea, select, [contenteditable]');
   const byId = id => `[data-id="${CSS.escape(String(id))}"]`;
   const tidy = (s, n) => String(s || '').trim().replace(/\s+/g, ' ').slice(0, n);
+  // "where it got to" keeps its line breaks and its length (Claude writes long, multi-line notes); only the ends are trimmed
+  const NOTE_MAX = 10000;
+  const keepNote = s => String(s || '').replace(/\r\n?/g, '\n').trim().slice(0, NOTE_MAX);
   const anchors = !!window.CSS?.supports?.('anchor-name: --a');
   // was the last thing a key press? Then focus follows keyboard actions to what's next
   let lastInput = 'pointer';
@@ -3192,7 +3268,7 @@ const store = (() => {
   const bannerEl = $('.banner'), dtEl = $('.dt');
   const banner = { entry: null, timer: 0, left: 0, started: 0, paused: false, out: 0 };
   function placeBanner() {
-    const host = dtEl.open && !ed.closing ? dtEl : document.body;   // in the top-most open dialog
+    const host = dtEl.open && !ed.closing ? dtEl : dvEl.open && !dv.closing ? dvEl : document.body;   // in the top-most open dialog
     if (bannerEl.parentElement !== host) host.append(bannerEl);
   }
   function bannerTimer(ms) {
@@ -3372,9 +3448,10 @@ const store = (() => {
   ask.addEventListener('focusout', e => { if (e.relatedTarget && !ask.contains(e.relatedTarget)) closeAsk(false); });
 
   // both close on a click elsewhere, on scroll (not in the moment after opening, while a phone settles its keyboard) and on resize
+  let tapClosedPop = 0;   // when a tap closed the menu or prompt: that tap does nothing else (no details sheet)
   document.addEventListener('pointerdown', e => {
-    if (!menu.hidden && !menu.contains(e.target) && !mn.btn?.contains(e.target)) closeMenu();
-    if (!ask.hidden && !ask.contains(e.target) && !ak.btn?.contains(e.target)) closeAsk();
+    if (!menu.hidden && !menu.contains(e.target) && !mn.btn?.contains(e.target)) { closeMenu(); tapClosedPop = performance.now(); }
+    if (!ask.hidden && !ask.contains(e.target) && !ak.btn?.contains(e.target)) { closeAsk(); tapClosedPop = performance.now(); }
   }, true);
   document.addEventListener('scroll', e => {
     const t = performance.now();
@@ -3423,7 +3500,7 @@ const store = (() => {
     sp.open = true;
     renderSpot();
   }
-  const clearSpot = () => { addInput.value = whoIn.value = noteIn.value = ''; sp.kind = null; };
+  const clearSpot = () => { addInput.value = whoIn.value = noteIn.value = ''; noteIn.style.height = ''; sp.kind = null; };
   function closeSpot() {
     const o = sp.opener;
     clearSpot();
@@ -3435,7 +3512,7 @@ const store = (() => {
   function commitAdd() {
     const text = tidy(addInput.value, 200);
     if (!text) { addInput.focus(); return; }
-    const w = tidy(whoIn.value, 80), n = tidy(noteIn.value, 200), state = spotKind();
+    const w = tidy(whoIn.value, 80), n = keepNote(noteIn.value), state = spotKind();
     const r = store.act.add({ title: text, who: w, note: n, state, icon: guessIcon(text) });
     clearSpot();
     addInput.focus();
@@ -3446,7 +3523,9 @@ const store = (() => {
     did(r, 'Added', `${text} added to ${KIND[state].name}${state === 'waiting' && w ? `, waiting on ${w}` : ''}`);
   }
   $('.spot').addEventListener('submit', e => { e.preventDefault(); commitAdd(); });
-  for (const f of [whoIn, noteIn]) f.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); commitAdd(); } });
+  // Return adds; in "Got to", Shift+Return is a new line
+  for (const f of [whoIn, noteIn]) f.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && !(f === noteIn && e.shiftKey)) { e.preventDefault(); commitAdd(); } });
+  noteIn.addEventListener('input', () => grow(noteIn));
   addInput.addEventListener('focus', () => { if (!sp.open) { sp.open = true; renderSpot(); } });
   addInput.addEventListener('click', () => { if (!sp.open) { sp.open = true; renderSpot(); } });
   addInput.addEventListener('input', () => { sp.open = true; renderSpot(); });
@@ -3496,7 +3575,7 @@ const store = (() => {
     if (d.icon === b.icon) d.icon = iconKey(t);
     if (dtTitle.value === b.title) dtTitle.value = title(t);
     if (dtWho.value === b.who) dtWho.value = who(t);
-    if (dtNote.value === b.note) dtNote.value = note(t);
+    if (dtNote.value === ed.noteShown) { dtNote.value = note(t); ed.noteShown = dtNote.value; }
     ed.base = baseOf(t);
     grow(dtTitle); grow(dtNote);
     fillEdit();
@@ -3512,6 +3591,7 @@ const store = (() => {
     ed.draft = { state: t.state, icon: iconKey(t), updates: [] };
     ed.base = baseOf(t);
     dtTitle.value = title(t); dtWho.value = who(t); dtNote.value = note(t); dtUpd.value = '';
+    ed.noteShown = dtNote.value;   // the note as the sheet showed it: left alone, Save doesn't touch the stored note
     fillEdit();
     if (!dtEl.open) dtEl.showModal();
     $('.dt__scroll', dtEl).scrollTop = 0;   // after it opens: a closed dialog ignores this
@@ -3537,7 +3617,7 @@ const store = (() => {
       : '<li class="dt-log__none">Nothing logged yet</li>';
   }
   function addUpdate() {
-    const text = tidy(dtUpd.value, 200);
+    const text = tidy(dtUpd.value, 1000);
     if (!text || !ed.draft) return;
     ed.draft.updates.push(text);
     dtNote.value = text; grow(dtNote);   // the latest update is where it got to
@@ -3550,10 +3630,10 @@ const store = (() => {
     if (!t || !d) return closeEdit();
     if (dtUpd.value.trim()) addUpdate();   // typed but not yet added: keep it
     const ch = {};
-    const nt = tidy(dtTitle.value, 200), nw = tidy(dtWho.value, 80), nn = tidy(dtNote.value, 200);
+    const nt = tidy(dtTitle.value, 200), nw = tidy(dtWho.value, 80);
     if (nt && nt !== str(t.title) && nt !== title(t)) ch.title = nt;   // an emptied title keeps the old one
     if (nw !== who(t)) ch.who = nw;
-    if (nn !== note(t)) ch.note = nn;
+    if (dtNote.value !== ed.noteShown) { const nn = keepNote(dtNote.value); if (nn !== note(t)) ch.note = nn; }
     if (d.icon !== iconKey(t)) ch.icon = d.icon;
     if (d.state !== t.state) ch.state = d.state;
     if (d.updates.length) ch.updates = [...d.updates];
@@ -3579,7 +3659,7 @@ const store = (() => {
     dtEl.classList.remove('is-in', 'is-out');
     placeBanner();
     const o = ed.opener, after = ed.after;
-    ed.opener = null; ed.after = null; ed.id = null; ed.draft = null; ed.base = null;
+    ed.opener = null; ed.after = null; ed.id = null; ed.draft = null; ed.base = null; ed.noteShown = null;
     // focus back to what opened it: the same button if it survived the redraw, else its thing's "…" or the same tile
     let el = o?.el?.isConnected ? o.el : null;
     if (!el && o?.cc) el = $(`.cc-long[data-kind="${o.cc}"] .cc-open`);
@@ -3607,6 +3687,142 @@ const store = (() => {
   });
   dtEl.addEventListener('cancel', e => { e.preventDefault(); closeEdit(); });
   for (const ta of [dtTitle, dtNote]) ta.addEventListener('input', () => grow(ta));
+
+
+  /* ---------- a thing's details, read only: tap a card (anywhere but its buttons) to read all of it. Edit opens
+     the edit sheet; Done is the card's Done. Built from text nodes only; links in the note are made tappable. ---------- */
+  const dvEl = $('.dv'), dvGlass = $('.dt__glass', dvEl);
+  const dv = { id: null, opener: null, closing: 0 };
+  const STATE_WORDS = { paused: 'My move', aside: 'Set aside', done: 'Done' };
+  function stateLine(t) {
+    let s = t.state === 'waiting' ? `Waiting on ${who(t) || 'someone'}` : STATE_WORDS[t.state] || t.state;
+    if (store.isQuiet(t)) s += ` · gone quiet, ${days(store.daysSat(t))} without a move`;
+    else if (t.state === 'waiting' || t.state === 'paused') s += ` · ${store.daysSat(t) ? `${days(store.daysSat(t))} since it last moved` : 'moved today'}`;
+    return s;
+  }
+  // a date the app or Claude stored: ms, or an ISO day / time string
+  const whenOf = v => {
+    if (v == null || v === '') return '';
+    const n = typeof v === 'number' || /^\d+$/.test(String(v)) ? Number(v) : Date.parse(v);
+    return Number.isFinite(n) ? day(n) : String(v);
+  };
+  const URL_RE = /\b(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/gi;
+  function linkify(el, text) {
+    el.textContent = '';
+    let at = 0;
+    for (const m of text.matchAll(URL_RE)) {
+      let u = m[0]; const trail = u.match(/[.,;:!?)\]]+$/); if (trail) u = u.slice(0, -trail[0].length);
+      if (m.index > at) el.append(text.slice(at, m.index));
+      const a = document.createElement('a');
+      a.href = /^www\./i.test(u) ? 'https://' + u : u; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = u;
+      el.append(a);
+      at = m.index + u.length;
+    }
+    if (at < text.length) el.append(text.slice(at));
+  }
+  function fillDetails() {
+    const t = store.find(dv.id);
+    if (!t) return;
+    $('#dv-title').textContent = title(t);
+    $('#dv-state').textContent = stateLine(t);
+    const n = str(t.note), noteEl = $('#dv-note');
+    noteEl.classList.toggle('is-none', !n);
+    if (n) linkify(noteEl, String(t.note).replace(/\r\n?/g, '\n').trim()); else noteEl.textContent = 'Nothing written yet';
+    const facts = [];
+    if (t.state === 'waiting' && who(t)) facts.push(['Waiting on', who(t)]);
+    if (Number.isFinite(Number(t.createdAt))) facts.push(['Started', day(Number(t.createdAt))]);
+    facts.push(['Last update', day(store.movedAt(t))]);
+    if (t.state === 'done' && t.doneAt) facts.push(['Done', day(Number(t.doneAt))]);
+    for (const [k, label] of [['followUp', 'Follow up'], ['follow_up', 'Follow up'], ['due', 'Due'], ['dueOn', 'Due'], ['due_on', 'Due']]) {
+      if (t[k] != null && t[k] !== '' && !facts.some(f => f[0] === label)) facts.push([label, whenOf(t[k])]);
+    }
+    if (owed(t)) facts.push(['Money due', money(owed(t))]);
+    if (str(t.inbox)) facts.push(['Inbox', str(t.inbox)]);
+    $('#dv-facts').replaceChildren(...facts.flatMap(([k, v]) => { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; return [a, b]; }));
+    const log = (Array.isArray(t.log) ? t.log : []).filter(x => x && typeof x.text === 'string' && x.text.trim()).reverse();
+    $('#dv-log-count').textContent = log.length || '';
+    $('.dv__log', dvEl).replaceChildren(...(log.length ? log.map(x => {
+      const li = document.createElement('li'); li.className = 'dt-log__row';
+      li.innerHTML = '<span class="dt-log__dot" aria-hidden="true"></span><span class="dt-log__text"></span><span class="dt-log__when"></span>';
+      li.children[1].textContent = x.text.trim();
+      li.children[2].textContent = Number.isFinite(Number(x.t)) ? day(Number(x.t)) : '';
+      return li;
+    }) : [Object.assign(document.createElement('li'), { className: 'dt-log__none', textContent: 'Nothing logged yet' })]));
+    $('[data-dv="done"]', dvEl).hidden = !['waiting', 'paused'].includes(t.state);
+  }
+  function openDetails(id, opener) {
+    const t = store.find(id);
+    if (!t) return;
+    closeMenu(false); closeAsk(false);
+    if (sp.open) { sp.open = false; renderSpot(); }
+    clearTimeout(dv.closing); dv.closing = 0;
+    dv.id = id; dv.opener = { el: opener || null, id };
+    fillDetails();
+    if (!dvEl.open) dvEl.showModal();
+    $('.dt__scroll', dvEl).scrollTop = 0;
+    placeBanner();
+    dvEl.classList.remove('is-out');
+    dvGlass.focus({ preventScroll: true });   // the sheet itself, never a field: no keyboard on a phone
+    void dvGlass.offsetWidth;
+    dvEl.classList.add('is-in');
+  }
+  function closeDetails(now) {
+    if (!dvEl.open) return;
+    if (now) { dvEl.close(); return; }
+    if (dv.closing) return;
+    dvEl.classList.remove('is-in'); dvEl.classList.add('is-out');
+    dv.closing = setTimeout(() => dvEl.close(), still() ? 150 : 220);
+  }
+  // after any redraw: follow the thing, or close if it went
+  function syncDetails() {
+    if (!dvEl.open || !dv.id || dv.closing) return;
+    if (store.find(dv.id)) fillDetails(); else closeDetails();
+  }
+  dvEl.addEventListener('close', () => {
+    clearTimeout(dv.closing); dv.closing = 0;
+    dvEl.classList.remove('is-in', 'is-out');
+    placeBanner();
+    const o = dv.opener; dv.opener = null; dv.id = null;
+    if (dv.handoff) { dv.handoff = false; return; }   // the edit sheet takes over focus
+    let el = o?.el?.isConnected ? o.el : null;
+    if (!el && o?.id) el = $(`.pane__scroll ${byId(o.id)}`);
+    el?.focus({ preventScroll: true });
+  });
+  dvEl.addEventListener('cancel', e => { e.preventDefault(); closeDetails(); });
+  dvEl.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closeDetails(); } e.stopPropagation(); });
+  dvEl.addEventListener('click', e => {
+    if (e.target === dvEl) return closeDetails();   // the backdrop
+    const b = e.target.closest('button[data-dv]');
+    if (!b || !dv.id) return;
+    const id = dv.id, opener = dv.opener?.el;
+    if (b.dataset.dv === 'close') closeDetails();
+    else if (b.dataset.dv === 'edit') {
+      dv.handoff = true; closeDetails(true);
+      const card = $(`.pane__scroll ${byId(id)}`);
+      openEdit(id, (opener?.isConnected && opener) || card?.querySelector('[data-action="more"]') || card);
+    }
+    else if (b.dataset.dv === 'done') {
+      const card = $(`.pane__scroll ${byId(id)}`);
+      dv.handoff = true; closeDetails(true);
+      // as if the card's own Done was pressed: focus goes to the next thing in the list (or the list's first)
+      run('done', id, card?.querySelector('[data-action="done"]') || card);
+      if (!card) setTimeout(() => restoreFocus({ id, action: 'done', index: 0 }), 0);
+    }
+  });
+  // a tap on a card that isn't on one of its buttons (or a text selection being made) opens its details
+  const paneEl = $('.pane__scroll');
+  paneEl.addEventListener('click', e => {
+    const item = e.target.closest('.card[data-id], .quiet[data-id]');
+    if (!item || e.target.closest('button, a, input, textarea, select, .more')) return;
+    if (performance.now() - tapClosedPop < 1000) { tapClosedPop = 0; return; }
+    if (String(getSelection?.() || '').trim()) return;
+    openDetails(item.dataset.id, item);
+  });
+  paneEl.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.card[data-id], .quiet[data-id]')) { e.preventDefault(); openDetails(e.target.dataset.id, e.target); }
+  });
+  // iOS Safari only shows :active (the pressed look) on pages that listen for touches
+  document.addEventListener('touchstart', () => {}, { passive: true });
 
 
   /* ---------- Sync: one private Supabase row per person (table public.ongoing), the same setup as To Do and
@@ -3945,7 +4161,7 @@ const store = (() => {
       }
       case 'ask-skip': finishAsk(''); break;
       case 'open-view': show(b.dataset.to); break;
-      case 'open-thing': openEdit(id, b); break;
+      case 'open-thing': openDetails(id, b); break;
       case 'clear-search': clearSearch(); searchIn.focus(); break;
       case 'undo': if (banner.entry) undo(banner.entry); break;
       default: if (CARD_ACTS[a] && id) run(CARD_ACTS[a], id, b);
@@ -3954,7 +4170,7 @@ const store = (() => {
 
   /* ---------- keys: Esc closes the top-most surface; Cmd+Z undoes; Cmd+K adds; / searches ---------- */
   document.addEventListener('keydown', e => {
-    if (dtEl.open || syEl.open || qaEl.open) return;   // the sheets handle their own keys
+    if (dtEl.open || syEl.open || qaEl.open || dvEl.open) return;   // the sheets handle their own keys
     const typing = isTyping(e.target);
     if (e.key === 'Escape') {
       if (!ask.hidden) { e.preventDefault(); closeAsk(); return; }
